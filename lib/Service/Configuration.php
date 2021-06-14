@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * SPDX-FileCopyrightText: 2019 Nextcloud GmbH and Nextcloud contributors
+ * SPDX-FileCopyrightText: 2019, 2026 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
@@ -46,6 +46,14 @@ class Configuration {
 		);
 	}
 
+	public function getGroupTemplate(): string {
+		return $this->config->getAppValue(
+			Application::APP_ID,
+			'template.group',
+			$this->getGroupTemplateDefault()
+		);
+	}
+
 	public function getUserTemplateDefault(): string {
 		return
 			'dn: uid={UID},{BASE}' . PHP_EOL
@@ -54,6 +62,14 @@ class Configuration {
 			. 'displayName: {UID}' . PHP_EOL
 			. 'cn: {UID}' . PHP_EOL
 			. 'sn: {UID}';
+	}
+
+	public function getGroupTemplateDefault(): string {
+		return
+			'dn: cn={GID},{BASE}' . PHP_EOL
+			. 'objectClass: groupOfNames' . PHP_EOL
+			. 'cn: {GID}' . PHP_EOL
+			. 'member:';
 	}
 
 	public function isRequireEmail(): bool {
