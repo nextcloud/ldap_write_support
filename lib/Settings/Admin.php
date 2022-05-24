@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * SPDX-FileCopyrightText: 2019 Nextcloud GmbH and Nextcloud contributors
+ * SPDX-FileCopyrightText: 2019, 2026 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
@@ -13,13 +13,15 @@ use OCA\LdapWriteSupport\AppInfo\Application;
 use OCA\LdapWriteSupport\Service\Configuration;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
-use OCP\Settings\ISettings;
+use OCP\IL10N;
+use OCP\Settings\IDelegatedSettings;
 use OCP\Util;
 
-class Admin implements ISettings {
+class Admin implements IDelegatedSettings {
 	public function __construct(
 		private readonly IInitialState $initialStateService,
 		private readonly Configuration $config,
+		private readonly IL10N $l10n,
 	) {
 	}
 
@@ -63,5 +65,30 @@ class Admin implements ISettings {
 	#[\Override]
 	public function getPriority(): int {
 		return 35;
+	}
+
+	#[\Override]
+	public function getName(): ?string {
+		return $this->l10n->t('Writing');
+	}
+
+	#[\Override]
+	public function getAuthorizedAppConfig(): array {
+		return [
+			Application::APP_ID => [
+				'template.user',
+				'template.group',
+				'template.group.automatic',
+				'createRequireActorFromLdap',
+				'createPreventFallback',
+				'hasAvatarPermission',
+				'hasPasswordPermission',
+				'useUnicodePassword',
+			],
+			'core' => [
+				'newUser.requireEmail',
+				'newUser.generateUserID',
+			],
+		];
 	}
 }

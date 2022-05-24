@@ -26,16 +26,35 @@ const checkboxes = ref({ ...props.switches })
  * Persist the user template, or reset to the default when it is empty.
  */
 function setUserTemplate(): void {
-	if (props.templates.user === '') {
-		OCP.AppConfig.deleteKey('ldap_write_support', 'template.user', {
-			success: () => {
-				userTemplate.value = props.templates.userDefault.slice()
-			},
-			error: () => showError(t('ldap_write_support', 'Failed to set user template.')),
+	if (userTemplate.value === '') {
+		resetUserTemplate(() => {
+			userTemplate.value = props.templates.userDefault.slice()
 		})
 		return
 	}
-	OCP.AppConfig.setValue('ldap_write_support', 'template.user', userTemplate.value)
+	OCP.AppConfig.setValue('ldap_write_support', 'template.user', userTemplate.value, {
+		error: () => showError(t('ldap_write_support', 'Failed to set user template.')),
+	})
+}
+
+/**
+ * Delete the user template through the delegated settings controller.
+ *
+ * @param onSuccess - Update the form after deletion
+ */
+function resetUserTemplate(onSuccess: () => void): void {
+	const onError = () => showError(t('ldap_write_support', 'Failed to reset template.'))
+	OC.PasswordConfirmation.requirePasswordConfirmation(() => {
+		const url = OC.generateUrl('/apps/ldap_write_support/settings/user-template')
+		fetch(url, { method: 'DELETE', headers: { requesttoken: OC.requestToken } })
+			.then((response) => {
+				if (!response.ok) {
+					throw new Error(`Failed to reset template: HTTP ${response.status}`)
+				}
+				onSuccess()
+			})
+			.catch(onError)
+	}, {}, onError)
 }
 
 /**
@@ -47,6 +66,7 @@ function setUserTemplate(): void {
  */
 function toggleSwitch(prefKey: string, state: boolean, appId = 'ldap_write_support'): void {
 	checkboxes.value[prefKey] = state
+	const switchKey = prefKey
 	let value = Number(state).toString()
 	if (appId === 'core') {
 		// the database key has a slighlty different style, need to transform
@@ -55,7 +75,10 @@ function toggleSwitch(prefKey: string, state: boolean, appId = 'ldap_write_suppo
 	}
 
 	OCP.AppConfig.setValue(appId, prefKey, value, {
-		error: () => showError(t('ldap_write_support', 'Failed to set switch.')),
+		error: () => {
+			checkboxes.value[switchKey] = !state
+			showError(t('ldap_write_support', 'Failed to set switch.'))
+		},
 	})
 }
 </script>
