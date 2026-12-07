@@ -11,8 +11,8 @@ OC.L10N.register(
     "Writing" : "Schreiben",
     "Switches" : "Schalter",
     "Prevent fallback to other backends when creating users or groups." : "Beim Erstellen von Benutzern oder Gruppen den Rückgriff auf andere Backends verhindern.",
-    "To create users, the acting (sub)admin has to be provided by LDAP." : "Um Benutzer anzulegen, muss der amtierende (Sub-)Administrator über LDAP bereitgestellt werden.",
-    "A random user ID has to be generated, i.e. not being provided by the (sub)admin." : "Es muss eine zufällige Benutzer-ID generiert werden, d. h. sie darf nicht vom (Sub-)Administrator bereitgestellt werden.",
+    "To create users, the acting (sub)admin has to be provided by LDAP." : "Um Benutzer anzulegen, muss die amtierende (Sub-)Administration über LDAP bereitgestellt werden.",
+    "A random user ID has to be generated, i.e. not being provided by the (sub)admin." : "Es muss eine zufällige Benutzer-ID generiert werden, d. h. sie darf nicht von der (Sub-)Administration bereitgestellt werden.",
     "An LDAP user must have an email address set." : "Für einen LDAP-Benutzer muss eine E-Mail-Adresse eingerichtet sein.",
     "Allow users to set their avatar" : "Benutzer können ihren Avatar festlegen",
     "Allow users to set their password" : "Benutzer können ihr Passwort selbst festlegen",
@@ -20,8 +20,8 @@ OC.L10N.register(
     "Use the `unicodePwd` attribute for setting the user password" : "Attribut `unicodePwd` verwenden, um das Benutzerkennwort festzulegen",
     "User template" : "Benutzervorlage",
     "LDIF template for creating users. Following placeholders may be used" : "LDIF-Vorlage für die Erstellung von Benutzern. Folgende Platzhalter können verwendet werden",
-    "the user id provided by the (sub)admin" : "die vom (Sub-)Administrator bereitgestellte Benutzer-ID",
-    "the password provided by the (sub)admin" : "das vom (Sub-)Administrator bereitgestellte Passwort",
+    "the user id provided by the (sub)admin" : "die von der (Sub-)Administration bereitgestellte Benutzer-ID",
+    "the password provided by the (sub)admin" : "das von der (Sub-)Administration bereitgestellte Passwort",
     "the LDAP node of the acting (sub)admin or the configured user base" : "der LDAP-Knoten des amtierenden (Sub-)Administrators oder der konfigurierten Benutzerbasis"
 },
 "nplurals=2; plural=(n != 1);");
