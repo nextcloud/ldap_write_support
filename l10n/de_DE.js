@@ -12,7 +12,7 @@ OC.L10N.register(
     "Switches" : "Schalter",
     "Prevent fallback to other backends when creating users or groups." : "Beim Erstellen von Benutzern oder Gruppen den Rückgriff auf andere Backends verhindern.",
     "To create users, the acting (sub)admin has to be provided by LDAP." : "Um Benutzer anzulegen, muss die amtierende (Sub-)Administration über LDAP bereitgestellt werden.",
-    "A random user ID has to be generated, i.e. not being provided by the (sub)admin." : "Es muss eine zufällige Benutzer-ID generiert werden, d. h. sie darf nicht von der (Sub-)Administration bereitgestellt werden.",
+    "A random user ID has to be generated, i.e. not being provided by the (sub)admin." : "Es muss eine zufällige Benutzer-ID generiert werden, d. h. sie darf nicht von der (Sub-)Administration bereitgestellt werden.",
     "An LDAP user must have an email address set." : "Für einen LDAP-Benutzer muss eine E-Mail-Adresse eingerichtet sein.",
     "Allow users to set their avatar" : "Benutzer können ihren Avatar festlegen",
     "Allow users to set their password" : "Benutzer können ihr Passwort selbst festlegen",
