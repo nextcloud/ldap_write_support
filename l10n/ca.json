@@ -1,0 +1,25 @@
+{ "translations": {
+    "Could not find related LDAP entry" : "No s'ha pogut trobar l'entrada LDAP relacionada",
+    "DisplayName change rejected" : "S'ha rebutjat el canvi del nom de visualització",
+    "Write support for LDAP" : "Suport d'escriptura per a LDAP",
+    "Adds support for creating, manipulating and deleting users and groups on LDAP via Nextcloud" : "Afegeix la possibilitat de crear, manipular i suprimir usuaris i grups a l'LDAP mitjançant el Nextcloud",
+    "The write support for LDAP enriches the LDAP backend with capabilities to manage the directory from Nextcloud.\n* create, edit and delete users\n* create, modify memberships and delete groups\n* prevent fallback to the local database backend (optional)\n* auto generate a user ID (optional)\n* and more behavioral switches" : "El suport d'escriptura per a LDAP amplia el rerefons LDAP amb funcions per a gestionar el directori des del Nextcloud.\n* crea, edita i suprimeix usuaris\n* crea grups, modifica'n els membres i suprimeix-los\n* evita recórrer al rerefons de base de dades local (opcional)\n* genera automàticament un ID d'usuari (opcional)\n* i més opcions de comportament",
+    "Failed to set user template." : "No s'ha pogut definir la plantilla d'usuari.",
+    "Failed to set switch." : "No s'ha pogut definir l'opció.",
+    "Writing" : "Escriptura",
+    "Switches" : "Opcions",
+    "Prevent fallback to other backends when creating users or groups." : "Evita recórrer a altres rerefons en crear usuaris o grups.",
+    "To create users, the acting (sub)admin has to be provided by LDAP." : "Per a crear usuaris, l'LDAP ha de proporcionar el (sub)administrador que fa l'acció.",
+    "A random user ID has to be generated, i.e. not being provided by the (sub)admin." : "S'ha de generar un ID d'usuari aleatori, és a dir, que no el proporcioni el (sub)administrador.",
+    "An LDAP user must have an email address set." : "Un usuari LDAP ha de tenir definida una adreça electrònica.",
+    "Allow users to set their avatar" : "Permet que els usuaris defineixin el seu avatar",
+    "Allow users to set their password" : "Permet que els usuaris defineixin la seva contrasenya",
+    "If the server does not support the modify password extended operation use the `unicodePwd` instead of the `userPassword` attribute for setting the password" : "Si el servidor no admet l'operació estesa de modificació de la contrasenya, utilitza l'atribut `unicodePwd` en lloc de `userPassword` per a definir la contrasenya",
+    "Use the `unicodePwd` attribute for setting the user password" : "Utilitza l'atribut `unicodePwd` per a definir la contrasenya de l'usuari",
+    "User template" : "Plantilla d'usuari",
+    "LDIF template for creating users. Following placeholders may be used" : "Plantilla LDIF per a crear usuaris. Es poden utilitzar els marcadors de posició següents",
+    "the user id provided by the (sub)admin" : "l'ID d'usuari proporcionat pel (sub)administrador",
+    "the password provided by the (sub)admin" : "la contrasenya proporcionada pel (sub)administrador",
+    "the LDAP node of the acting (sub)admin or the configured user base" : "el node LDAP del (sub)administrador que fa l'acció o la base d'usuaris configurada"
+},"pluralForm" :"nplurals=2; plural=(n != 1);"
+}
