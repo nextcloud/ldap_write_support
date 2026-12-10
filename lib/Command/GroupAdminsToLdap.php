@@ -12,8 +12,10 @@ namespace OCA\LdapWriteSupport\Command;
 
 use Exception;
 use OC\SubAdmin;
+use OCA\LdapWriteSupport\AuditLog\Operation;
 use OCA\User_LDAP\Group_Proxy;
 use OCA\User_LDAP\Helper;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -35,6 +37,7 @@ class GroupAdminsToLdap extends Command {
 		private readonly IConfig $ocConfig,
 		private readonly Helper $helper,
 		private readonly Group_Proxy $groupProxy,
+		private readonly IEventDispatcher $eventDispatcher,
 	) {
 		parent::__construct();
 	}
@@ -144,8 +147,8 @@ class GroupAdminsToLdap extends Command {
 					if ($this->verbose) {
 						$output->writeln("ADD: UID=$uid ($userDN) into GID=$gid ($groupDN)");
 					}
-					if (!$this->simulate) {
-						ldap_mod_add($conn->getConnectionResource(), $groupDN, $entry);
+					if (!$this->simulate && ldap_mod_add($conn->getConnectionResource(), $groupDN, $entry)) {
+						$this->logOwnerChange($uid, 'added', $gid);
 					}
 				}
 			}
@@ -163,8 +166,8 @@ class GroupAdminsToLdap extends Command {
 					if ($this->verbose) {
 						$output->writeln("DEL: UID=$uid ($userDN) into GID=$gid ($groupDN)");
 					}
-					if (!$this->simulate) {
-						ldap_mod_del($conn->getConnectionResource(), $groupDN, $entry);
+					if (!$this->simulate && ldap_mod_del($conn->getConnectionResource(), $groupDN, $entry)) {
+						$this->logOwnerChange($uid, 'removed', $gid);
 					}
 				}
 			}
@@ -176,5 +179,18 @@ class GroupAdminsToLdap extends Command {
 		}
 
 		return 0;
+	}
+
+	/**
+	 * Records in the audit log that a user was added to or removed from the owners of an LDAP group.
+	 *
+	 * @param 'added'|'removed' $change
+	 */
+	private function logOwnerChange(string $userId, string $change, string $groupId): void {
+		$this->eventDispatcher->dispatchTyped(Operation::GroupOwnerChanged->event('User %s was %s as LDAP owner of group %s', [
+			'userId' => $userId,
+			'change' => $change,
+			'groupId' => $groupId,
+		]));
 	}
 }
