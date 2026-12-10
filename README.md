@@ -25,6 +25,14 @@ This app requires the LDAP backend being enabled and configured, since it is a p
 * Due to the internal workings of Nextcloud in provisioning users and groups, the user has to meet the LDAP filter criteria upon creation. At this point of time only the username and password are known.
 * When creating groups, and empty record of `groupOfNames` is created.
 
+## Audit log
+
+With the `admin_audit` app enabled, the following actions are written to the audit log:
+
+| Operation | Logged when |
+| --- | --- |
+| `ldap_write_support.group_owner.changed` | `occ ldap-ext:sync-group-admins` adds a group admin as `owner` of an LDAP group or removes one (once per user and group, not in simulate mode) |
+
 ## 🏗 Development setup
 
 1. ☁ Clone this app into the `apps` folder of your Nextcloud: `git clone https://github.com/nextcloud/ldap_write_support.git`
