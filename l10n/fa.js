@@ -5,13 +5,13 @@ OC.L10N.register(
     "DisplayName change rejected" : "تغییر نام نمایشی رد شد",
     "Write support for LDAP" : "پشتیبانی از نوشتن برای LDAP",
     "Adds support for creating, manipulating and deleting users and groups on LDAP via Nextcloud" : "افزودن قابلیت ایجاد، ویرایش و حذف کاربران و گروه‌ها در LDAP از طریق نکست‌کلود",
-    "The write support for LDAP enriches the LDAP backend with capabilities to manage the directory from Nextcloud.\n* create, edit and delete users\n* create, modify memberships and delete groups\n* prevent fallback to the local database backend (optional)\n* auto generate a user ID (optional)\n* and more behavioral switches" : "پشتیبانی از نوشتن برای LDAP، بک‌اند LDAP را با قابلیت‌های مدیریت دایرکتوری از نکست‌کلود غنی می‌کند",
+    "The write support for LDAP enriches the LDAP backend with capabilities to manage the directory from Nextcloud.\n* create, edit and delete users\n* create, modify memberships and delete groups\n* prevent fallback to the local database backend (optional)\n* auto generate a user ID (optional)\n* and more behavioral switches" : "پشتیبانی از نوشتن برای LDAP، بک‌اند LDAP را با قابلیت‌های مدیریت دایرکتوری از نکست‌کلود غنی می‌کند.\n* ایجاد، ویرایش و حذف کاربران\n* ایجاد گروه‌ها، تغییر عضویت‌ها و حذف گروه‌ها\n* جلوگیری از بازگشت به بک‌اند پایگاه داده محلی (اختیاری)\n* تولید خودکار شناسه کاربر (اختیاری)\n* و سوئیچ‌های رفتاری بیشتر",
     "Failed to set user template." : "تنظیم قالب کاربر ناموفق بود",
     "Failed to set switch." : "تنظیم سوئیچ ناموفق بود",
-    "Writing" : "در حال نوشتن",
+    "Writing" : "نوشتن",
     "Switches" : "سوئیچ‌ها",
     "Prevent fallback to other backends when creating users or groups." : "هنگام ایجاد کاربران یا گروه‌ها، از بازگشت به بک‌اندهای دیگر جلوگیری کنید",
-    "To create users, the acting (sub)admin has to be provided by LDAP." : "برای ایجاد کاربران، (زیر)مدیر عامل باید توسط LDAP تأمین شود",
+    "To create users, the acting (sub)admin has to be provided by LDAP." : "برای ایجاد کاربران، (زیر)مدیر انجام‌دهنده عملیات باید توسط LDAP تأمین شود",
     "A random user ID has to be generated, i.e. not being provided by the (sub)admin." : "یک شناسه کاربر تصادفی باید تولید شود، یعنی توسط (زیر)مدیر ارائه نشود",
     "An LDAP user must have an email address set." : "یک کاربر LDAP باید دارای آدرس ایمیل تنظیم شده باشد",
     "Allow users to set their avatar" : "اجازه تنظیم آواتار به کاربران",
@@ -19,9 +19,9 @@ OC.L10N.register(
     "If the server does not support the modify password extended operation use the `unicodePwd` instead of the `userPassword` attribute for setting the password" : "اگر سرور از عملیات توسعه‌یافته تغییر رمز عبور پشتیبانی نمی‌کند، از ویژگی `unicodePwd` به جای `userPassword` برای تنظیم رمز عبور استفاده کنید",
     "Use the `unicodePwd` attribute for setting the user password" : "از ویژگی `unicodePwd` برای تنظیم رمز عبور کاربر استفاده کنید",
     "User template" : "قالب کاربر",
-    "LDIF template for creating users. Following placeholders may be used" : "قالب LDIF برای ایجاد کاربران. ممکن است از placeholders زیر استفاده شود",
+    "LDIF template for creating users. Following placeholders may be used" : "قالب LDIF برای ایجاد کاربران. می‌توان از جای‌نگهدارهای زیر استفاده کرد",
     "the user id provided by the (sub)admin" : "شناسه کاربر ارائه شده توسط (زیر)مدیر",
     "the password provided by the (sub)admin" : "رمز عبور ارائه شده توسط (زیر)مدیر",
-    "the LDAP node of the acting (sub)admin or the configured user base" : "گره LDAP (زیر)مدیر عامل یا پایگاه کاربری پیکربندی شده"
+    "the LDAP node of the acting (sub)admin or the configured user base" : "گره LDAP (زیر)مدیر انجام‌دهنده عملیات یا پایگاه کاربری پیکربندی‌شده"
 },
 "nplurals=2; plural=(n > 1);");
