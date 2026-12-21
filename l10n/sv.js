@@ -10,7 +10,7 @@ OC.L10N.register(
     "Failed to set switch." : "Kunde inte ange inställning.",
     "Writing" : "Skrivning",
     "Switches" : "Inställningar",
-    "Prevent fallback to other backends when creating users or groups." : "Förhindra återgång till andra serverdelar när användare eller grupper skapas.",
+    "Prevent fallback to other backends when creating users or groups." : "Förhindra återgång till andra bakändar när användare eller grupper skapas.",
     "To create users, the acting (sub)admin has to be provided by LDAP." : "Den (under)administratör som utför åtgärden måste finnas i LDAP för att kunna skapa användare.",
     "A random user ID has to be generated, i.e. not being provided by the (sub)admin." : "Ett slumpmässigt användar-ID måste genereras, alltså inte anges av (under)administratören.",
     "An LDAP user must have an email address set." : "En LDAP-användare måste ha en e-postadress.",
