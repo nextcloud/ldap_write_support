@@ -1,6 +1,25 @@
 { "translations": {
+    "Could not find related LDAP entry" : "Ezin izan da lotutako LDAP sarrera aurkitu",
+    "DisplayName change rejected" : "Bistaratze-izenaren aldaketa baztertu da",
+    "Write support for LDAP" : "LDAPerako idazketa-euskarria",
+    "Adds support for creating, manipulating and deleting users and groups on LDAP via Nextcloud" : "Nextcloud bidez LDAPen erabiltzaileak eta taldeak sortzeko, aldatzeko eta ezabatzeko euskarria gehitzen du",
+    "The write support for LDAP enriches the LDAP backend with capabilities to manage the directory from Nextcloud.\n* create, edit and delete users\n* create, modify memberships and delete groups\n* prevent fallback to the local database backend (optional)\n* auto generate a user ID (optional)\n* and more behavioral switches" : "LDAPerako idazketa-euskarriak direktorioa Nextcloud-etik kudeatzeko gaitasunak gehitzen dizkio LDAP backend-ari.\n* sortu, editatu eta ezabatu erabiltzaileak\n* sortu taldeak, aldatu kidetzak eta ezabatu taldeak\n* saihestu datu-base lokaleko backend-era itzultzea (aukerakoa)\n* sortu automatikoki erabiltzaile-ID bat (aukerakoa)\n* eta portaera-etengailu gehiago",
+    "Failed to set user template." : "Ezin izan da erabiltzaile-txantiloia ezarri.",
+    "Failed to set switch." : "Ezin izan da etengailua ezarri.",
     "Writing" : "Idazten",
     "Switches" : "Etengailuak",
-    "User template" : "Erabiltzailearen txantiloia"
+    "Prevent fallback to other backends when creating users or groups." : "Saihestu beste backend batzuetara itzultzea erabiltzaileak edo taldeak sortzean.",
+    "To create users, the acting (sub)admin has to be provided by LDAP." : "Erabiltzaileak sortzeko, ekintza egiten duen (azpi)administratzailea LDAPek eman behar du.",
+    "A random user ID has to be generated, i.e. not being provided by the (sub)admin." : "Ausazko erabiltzaile-ID bat sortu behar da, hau da, (azpi)administratzaileak eman gabe.",
+    "An LDAP user must have an email address set." : "LDAP erabiltzaile batek helbide elektroniko bat ezarrita izan behar du.",
+    "Allow users to set their avatar" : "Baimendu erabiltzaileei beren abatarra ezartzea",
+    "Allow users to set their password" : "Baimendu erabiltzaileei beren pasahitza ezartzea",
+    "If the server does not support the modify password extended operation use the `unicodePwd` instead of the `userPassword` attribute for setting the password" : "Zerbitzariak pasahitza aldatzeko eragiketa hedatua onartzen ez badu, erabili `unicodePwd` atributua `userPassword` atributuaren ordez pasahitza ezartzeko",
+    "Use the `unicodePwd` attribute for setting the user password" : "Erabili `unicodePwd` atributua erabiltzailearen pasahitza ezartzeko",
+    "User template" : "Erabiltzailearen txantiloia",
+    "LDIF template for creating users. Following placeholders may be used" : "Erabiltzaileak sortzeko LDIF txantiloia. Leku-marka hauek erabil daitezke",
+    "the user id provided by the (sub)admin" : "(azpi)administratzaileak emandako erabiltzaile-IDa",
+    "the password provided by the (sub)admin" : "(azpi)administratzaileak emandako pasahitza",
+    "the LDAP node of the acting (sub)admin or the configured user base" : "ekintza egiten duen (azpi)administratzailearen LDAP nodoa edo konfiguratutako erabiltzaile-oinarria"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }
