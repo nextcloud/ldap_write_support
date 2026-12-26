@@ -80,16 +80,6 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: rootpassword
         options: --health-cmd="mysqladmin ping" --health-interval 5s --health-timeout 2s --health-retries 10
-      openldap:
-        image: ghcr.io/nextcloud/continuous-integration-openldap:openldap-7
-        ports:
-          - 389:389
-        env:
-          SLAPD_DOMAIN: nextcloud.ci
-          SLAPD_ORGANIZATION: Nextcloud
-          SLAPD_PASSWORD: admin
-          SLAPD_ADDITIONAL_MODULES: memberof
-
     steps:
       - name: Set app env
         if: ${{ env.APP_NAME == '' }}
@@ -110,6 +100,30 @@ jobs:
         with:
           persist-credentials: false
           path: apps/${{ env.APP_NAME }}
+
+      - name: Start LDAP and load groupOfMembers schema
+        run: |
+          docker run -d --rm --name ldap-write-support-test -p 389:389 \
+            -e SLAPD_DOMAIN=nextcloud.ci \
+            -e SLAPD_ORGANIZATION=Nextcloud \
+            -e SLAPD_PASSWORD=admin \
+            -e SLAPD_ADDITIONAL_MODULES=memberof \
+            ghcr.io/nextcloud/continuous-integration-openldap:openldap-7 \
+            slapd -h 'ldap:/// ldapi:///' -d 32768 -u openldap -g openldap
+          for attempt in {1..30}; do
+            if docker exec ldap-write-support-test ldapsearch -x -H ldap://localhost \
+              -D cn=admin,dc=nextcloud,dc=ci -w admin \
+              -b ou=OtherGroups,dc=nextcloud,dc=ci -s base dn >/dev/null 2>&1; then
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              docker logs ldap-write-support-test
+              exit 1
+            fi
+            sleep 1
+          done
+          docker exec -i ldap-write-support-test ldapadd -Q -Y EXTERNAL -H ldapi:/// \
+            < apps/${{ env.APP_NAME }}/tests/integration/group-of-members.ldif
 
       - name: Set up php ${{ matrix.php-versions }}
         uses: shivammathur/setup-php@c541c155eee45413f5b09a52248675b1a2575231 # v2.31.1
@@ -189,6 +203,13 @@ jobs:
         if: always()
         run: |
           cat data/nextcloud.log
+
+      - name: Stop LDAP
+        if: always()
+        run: |
+          if docker inspect ldap-write-support-test >/dev/null 2>&1; then
+            docker stop ldap-write-support-test
+          fi
 
       - name: Skipped
         # Fail the action when neither unit nor integration tests ran
