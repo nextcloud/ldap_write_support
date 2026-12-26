@@ -27,6 +27,7 @@ Feature: group templates
       objectClass: groupOfNames
       cn: {GID}
       """
+    And automatic group templates are "0"
     When creating a group with gid "template-missing-member"
     Then the OCS status code should be "200"
     And the HTTP status code should be "200"
@@ -40,12 +41,33 @@ Feature: group templates
       objectClass: groupOfMembers
       cn: {GID}
       """
+    And automatic group templates are "0"
     When creating a group with gid "template-empty-group"
     Then the OCS status code should be "200"
     And the HTTP status code should be "200"
     And the LDAP entry "cn=template-empty-group,ou=OtherGroups,dc=nextcloud,dc=ci" has attributes
       | objectClass | groupOfMembers |
       | cn          | template-empty-group |
+    And the LDAP entry has no "member" attribute
+
+  Scenario: switching automatic mode preserves the custom template
+    Given As an "admin"
+    And the group template is
+      """
+      dn: cn={GID},{BASE}
+      objectClass: groupOfMembers
+      cn: {GID}
+      """
+    When creating a group with gid "automatic-preserved-group"
+    Then the OCS status code should be "200"
+    And the LDAP entry "cn=automatic-preserved-group,ou=OtherGroups,dc=nextcloud,dc=ci" has attributes
+      | objectClass | groupOfNames |
+      | member      |              |
+    Given automatic group templates are "0"
+    When creating a group with gid "custom-preserved-group"
+    Then the OCS status code should be "200"
+    And the LDAP entry "cn=custom-preserved-group,ou=OtherGroups,dc=nextcloud,dc=ci" has attributes
+      | objectClass | groupOfMembers |
     And the LDAP entry has no "member" attribute
 
   Scenario: create a POSIX group with a custom template
@@ -60,6 +82,7 @@ Feature: group templates
       cn: {GID}
       gidNumber: 12345
       """
+    And automatic group templates are "0"
     When creating a group with gid "template-posix-group"
     Then the OCS status code should be "200"
     And the HTTP status code should be "200"
@@ -80,6 +103,7 @@ Feature: group templates
       description: group: {GID}
       description: base: {BASE}
       """
+    And automatic group templates are "0"
     When creating a group with gid "template-custom-group"
     Then the OCS status code should be "200"
     And the HTTP status code should be "200"

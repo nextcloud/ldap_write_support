@@ -42,11 +42,18 @@ class FeatureContext extends LDAPContext implements Context {
 		$this->modifyServerConfig('core', 'newUser.generateUserID', 'no');
 		$this->modifyServerConfig('core', 'newUser.requireEmail', 'no');
 		$this->deleteServerConfig('ldap_write_support', 'template.group');
+		$this->deleteServerConfig('ldap_write_support', 'template.group.automatic');
 	}
 
 	#[Given('/^the group template is$/')]
 	public function theGroupTemplateIs(PyStringNode $template): void {
 		$this->modifyServerConfig('ldap_write_support', 'template.group', $template->getRaw());
+	}
+
+	#[Given('/^automatic group templates are "([^"]*)"$/')]
+	public function automaticGroupTemplatesAre(string $enabled): void {
+		Assert::assertContains($enabled, ['0', '1']);
+		$this->modifyServerConfig('ldap_write_support', 'template.group.automatic', $enabled);
 	}
 
 	#[Then('/^the LDAP entry "([^"]*)" has attributes$/')]
