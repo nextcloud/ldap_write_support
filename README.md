@@ -14,7 +14,7 @@ Manage your LDAP directory from within Nextcloud.
 * 📇 **Create records:** add new users and groups
 * 📛 **Update details:** display name, email address and avatars
 * ⚙️ **Integrated**: works in the known Nextcloud users page
-* 📜 **Templates** configure an LDAP user template LDIF once
+* 📜 **Templates** configure LDAP user and group creation using LDIF
 
 ## Installation
 
@@ -23,7 +23,35 @@ This app requires the LDAP backend being enabled and configured, since it is a p
 ## Beware of the dog
 
 * Due to the internal workings of Nextcloud in provisioning users and groups, the user has to meet the LDAP filter criteria upon creation. At this point of time only the username and password are known.
-* When creating groups, and empty record of `groupOfNames` is created.
+* New groups must also match the configured LDAP group filter.
+
+## Group creation
+
+**Use automatic group template** is enabled by default and uses legacy group
+creation based on the membership attribute of the first enabled LDAP
+configuration. Turning it off enables the saved custom template. When no
+custom template exists, switching it off initially saves the automatic
+template as an editable starting point. A saved template is used only when
+automatic mode is explicitly disabled. The automatic template is shown in
+the settings with `{GID}` and `{BASE}` placeholders:
+
+* `memberUid` or `gidNumber`: `posixGroup`, with `cn` and no membership attribute.
+* `member`, `uniqueMember`, or another attribute: `groupOfNames`, with `cn`
+  and an empty value for the configured membership attribute.
+
+This preserves the old entry rather than guaranteeing that the directory will
+accept it. Standard `posixGroup` requires a `gidNumber`, which the automatic
+template does not allocate. Use a custom template with an appropriate unique
+ID allocation or directory-side provisioning. Likewise, standard `groupOfNames`
+requires `member` and may reject the legacy `uniqueMember` entry.
+
+The settings display the first LDAP configuration's membership attribute and
+warn about known mismatches with `posixGroup`, `groupOfNames`, and
+`groupOfMembers`. The app also logs these warnings during creation. Check the
+directory schema and group filter as well: warnings are advisory, do not cover
+custom object classes, and do not account for different LDAP configurations
+used by acting administrators. A custom template can use `{GID}` and `{BASE}`;
+it must be compatible with the membership attribute used to manage the group.
 
 ## Audit log
 
