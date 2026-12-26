@@ -46,12 +46,15 @@ class Configuration {
 		);
 	}
 
-	public function getGroupTemplate(): string {
-		return $this->config->getAppValue(
-			Application::APP_ID,
-			'template.group',
-			$this->getGroupTemplateDefault()
-		);
+	public function getGroupTemplate(): ?string {
+		if (!in_array('template.group', $this->config->getAppKeys(Application::APP_ID), true)) {
+			return null;
+		}
+		return $this->config->getAppValue(Application::APP_ID, 'template.group');
+	}
+
+	public function isGroupTemplateAutomatic(): bool {
+		return $this->config->getAppValue(Application::APP_ID, 'template.group.automatic', '1') === '1';
 	}
 
 	public function getUserTemplateDefault(): string {
@@ -64,12 +67,14 @@ class Configuration {
 			. 'sn: {UID}';
 	}
 
-	public function getGroupTemplateDefault(): string {
-		return
-			'dn: cn={GID},{BASE}' . PHP_EOL
-			. 'objectClass: groupOfNames' . PHP_EOL
-			. 'cn: {GID}' . PHP_EOL
-			. 'member:';
+	public function getGroupTemplateDefault(string $attribute): string {
+		$attribute = strtolower($attribute);
+		$template = 'dn: cn={GID},{BASE}' . PHP_EOL;
+		if ($attribute === 'memberuid' || $attribute === 'gidnumber') {
+			return $template . 'objectClass: posixGroup' . PHP_EOL . 'cn: {GID}';
+		}
+		return $template . 'objectClass: groupOfNames' . PHP_EOL
+			. 'cn: {GID}' . PHP_EOL . $attribute . ':';
 	}
 
 	public function isRequireEmail(): bool {

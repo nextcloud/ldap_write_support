@@ -213,7 +213,16 @@ class LDAPGroupManager implements ILDAPGroupPlugin {
 			throw new Exception('Base DN contains a new line');
 		}
 
+		$attribute = $this->ldapConnect->getGroupMemberAssocAttribute();
 		$ldif = $this->configuration->getGroupTemplate();
+		if ($this->configuration->isGroupTemplateAutomatic()) {
+			if (!in_array($attribute, ['memberuid', 'gidnumber', 'uniquemember', 'member'], true)) {
+				$this->logger->notice('Unexpected attribute {attribute} as group member association.', ['attribute' => $attribute]);
+			}
+			$ldif = $this->configuration->getGroupTemplateDefault($attribute);
+		} elseif ($ldif === null) {
+			throw new Exception('No group template is configured');
+		}
 
 		$ldif = str_replace('{GID}', $gid, $ldif);
 		$ldif = str_replace('{BASE}', $base, $ldif);
@@ -237,6 +246,25 @@ class LDAPGroupManager implements ILDAPGroupPlugin {
 		}
 		$dn = $entry['dn'];
 		unset($entry['dn']);
+
+		foreach ($entry as $key => $values) {
+			if (strtolower($key) !== 'objectclass') {
+				continue;
+			}
+			foreach ((array)$values as $class) {
+				$expected = match (strtolower($class)) {
+					'posixgroup' => ['memberuid', 'gidnumber'],
+					'groupofnames', 'groupofmembers' => ['member'],
+					default => null,
+				};
+				if ($expected !== null && !in_array($attribute, $expected, true)) {
+					$this->logger->warning('Group template object class {class} may be incompatible with membership attribute {attribute} from the first LDAP configuration.', [
+						'class' => $class,
+						'attribute' => $attribute,
+					]);
+				}
+			}
+		}
 
 		return [$dn, $entry];
 	}
