@@ -4,8 +4,11 @@
 -->
 
 <script setup lang="ts">
+import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
+import { confirmPassword } from '@nextcloud/password-confirmation'
+import { generateOcsUrl, generateUrl } from '@nextcloud/router'
 import { ref } from 'vue'
 import NcActionCheckbox from '@nextcloud/vue/components/NcActionCheckbox'
 
@@ -23,38 +26,42 @@ const userTemplate = ref(props.templates.user.slice())
 const checkboxes = ref({ ...props.switches })
 
 /**
+ * Write a single app config value through the provisioning API.
+ *
+ * @param appId - The app the key belongs to
+ * @param key - The config key
+ * @param value - The new value
+ */
+async function setAppConfig(appId: string, key: string, value: string): Promise<void> {
+	await axios.post(generateOcsUrl('/apps/provisioning_api/api/v1/config/apps/{appId}/{key}', { appId, key }), { value })
+}
+
+/**
  * Persist the user template, or reset to the default when it is empty.
  */
-function setUserTemplate(): void {
+async function setUserTemplate(): Promise<void> {
 	if (userTemplate.value === '') {
-		resetUserTemplate(() => {
-			userTemplate.value = props.templates.userDefault.slice()
-		})
+		await resetUserTemplate()
 		return
 	}
-	OCP.AppConfig.setValue('ldap_write_support', 'template.user', userTemplate.value, {
-		error: () => showError(t('ldap_write_support', 'Failed to set user template.')),
-	})
+	try {
+		await setAppConfig('ldap_write_support', 'template.user', userTemplate.value)
+	} catch {
+		showError(t('ldap_write_support', 'Failed to set user template.'))
+	}
 }
 
 /**
  * Delete the user template through the delegated settings controller.
- *
- * @param onSuccess - Update the form after deletion
  */
-function resetUserTemplate(onSuccess: () => void): void {
-	const onError = () => showError(t('ldap_write_support', 'Failed to reset template.'))
-	OC.PasswordConfirmation.requirePasswordConfirmation(() => {
-		const url = OC.generateUrl('/apps/ldap_write_support/settings/user-template')
-		fetch(url, { method: 'DELETE', headers: { requesttoken: OC.requestToken } })
-			.then((response) => {
-				if (!response.ok) {
-					throw new Error(`Failed to reset template: HTTP ${response.status}`)
-				}
-				onSuccess()
-			})
-			.catch(onError)
-	}, {}, onError)
+async function resetUserTemplate(): Promise<void> {
+	try {
+		await confirmPassword()
+		await axios.delete(generateUrl('/apps/ldap_write_support/settings/user-template'))
+		userTemplate.value = props.templates.userDefault.slice()
+	} catch {
+		showError(t('ldap_write_support', 'Failed to reset template.'))
+	}
 }
 
 /**
@@ -64,7 +71,7 @@ function resetUserTemplate(onSuccess: () => void): void {
  * @param state - The new checked state
  * @param appId - The app the preference belongs to
  */
-function toggleSwitch(prefKey: string, state: boolean, appId = 'ldap_write_support'): void {
+async function toggleSwitch(prefKey: string, state: boolean, appId = 'ldap_write_support'): Promise<void> {
 	checkboxes.value[prefKey] = state
 	const switchKey = prefKey
 	let value = Number(state).toString()
@@ -74,12 +81,12 @@ function toggleSwitch(prefKey: string, state: boolean, appId = 'ldap_write_suppo
 		value = value === '1' ? 'yes' : 'no'
 	}
 
-	OCP.AppConfig.setValue(appId, prefKey, value, {
-		error: () => {
-			checkboxes.value[switchKey] = !state
-			showError(t('ldap_write_support', 'Failed to set switch.'))
-		},
-	})
+	try {
+		await setAppConfig(appId, prefKey, value)
+	} catch {
+		checkboxes.value[switchKey] = !state
+		showError(t('ldap_write_support', 'Failed to set switch.'))
+	}
 }
 </script>
 
