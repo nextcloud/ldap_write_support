@@ -1,0 +1,25 @@
+{ "translations": {
+    "Could not find related LDAP entry" : "ไม่พบรายการ LDAP ที่เกี่ยวข้อง",
+    "DisplayName change rejected" : "การเปลี่ยน DisplayName ถูกปฏิเสธ",
+    "Write support for LDAP" : "การรองรับการเขียนข้อมูล LDAP",
+    "Adds support for creating, manipulating and deleting users and groups on LDAP via Nextcloud" : "เพิ่มการรองรับการสร้าง จัดการ และลบผู้ใช้และกลุ่มบน LDAP ผ่าน Nextcloud",
+    "The write support for LDAP enriches the LDAP backend with capabilities to manage the directory from Nextcloud.\n* create, edit and delete users\n* create, modify memberships and delete groups\n* prevent fallback to the local database backend (optional)\n* auto generate a user ID (optional)\n* and more behavioral switches" : "การรองรับการเขียนข้อมูล LDAP เสริมความสามารถให้แบ็กเอนด์ LDAP จัดการไดเรกทอรีจาก Nextcloud ได้\n* สร้าง แก้ไข และลบผู้ใช้\n* สร้างกลุ่ม แก้ไขสมาชิก และลบกลุ่ม\n* ป้องกันการย้อนไปใช้แบ็กเอนด์ฐานข้อมูลภายใน (ตัวเลือกเสริม)\n* สร้างรหัสผู้ใช้โดยอัตโนมัติ (ตัวเลือกเสริม)\n* และสวิตช์ปรับพฤติกรรมอื่น ๆ",
+    "Failed to set user template." : "กำหนดแม่แบบผู้ใช้ไม่สำเร็จ",
+    "Failed to set switch." : "กำหนดสวิตช์ไม่สำเร็จ",
+    "Writing" : "การเขียนข้อมูล",
+    "Switches" : "สวิตช์",
+    "Prevent fallback to other backends when creating users or groups." : "ป้องกันการย้อนไปใช้แบ็กเอนด์อื่นเมื่อสร้างผู้ใช้หรือกลุ่ม",
+    "To create users, the acting (sub)admin has to be provided by LDAP." : "ในการสร้างผู้ใช้ LDAP ต้องเป็นผู้จัดเตรียมผู้ดูแล (ย่อย) ที่ดำเนินการ",
+    "A random user ID has to be generated, i.e. not being provided by the (sub)admin." : "ต้องสร้างรหัสผู้ใช้แบบสุ่ม กล่าวคือ ไม่ได้ให้ผู้ดูแล (ย่อย) เป็นผู้ระบุ",
+    "An LDAP user must have an email address set." : "ผู้ใช้ LDAP ต้องกำหนดที่อยู่อีเมล",
+    "Allow users to set their avatar" : "อนุญาตให้ผู้ใช้กำหนดรูปประจำตัว",
+    "Allow users to set their password" : "อนุญาตให้ผู้ใช้กำหนดรหัสผ่าน",
+    "If the server does not support the modify password extended operation use the `unicodePwd` instead of the `userPassword` attribute for setting the password" : "หากเซิร์ฟเวอร์ไม่รองรับการดำเนินการเสริม modify password ให้ใช้แอตทริบิวต์ `unicodePwd` แทนแอตทริบิวต์ `userPassword` ในการกำหนดรหัสผ่าน",
+    "Use the `unicodePwd` attribute for setting the user password" : "ใช้แอตทริบิวต์ `unicodePwd` ในการกำหนดรหัสผ่านผู้ใช้",
+    "User template" : "แม่แบบผู้ใช้",
+    "LDIF template for creating users. Following placeholders may be used" : "แม่แบบ LDIF สำหรับสร้างผู้ใช้ สามารถใช้ตัวยึดตำแหน่งต่อไปนี้ได้",
+    "the user id provided by the (sub)admin" : "รหัสผู้ใช้ที่ผู้ดูแล (ย่อย) ระบุ",
+    "the password provided by the (sub)admin" : "รหัสผ่านที่ผู้ดูแล (ย่อย) ระบุ",
+    "the LDAP node of the acting (sub)admin or the configured user base" : "โหนด LDAP ของผู้ดูแล (ย่อย) ที่ดำเนินการ หรือฐานผู้ใช้ที่กำหนดค่าไว้"
+},"pluralForm" :"nplurals=1; plural=0;"
+}
