@@ -1,13 +1,13 @@
 OC.L10N.register(
     "ldap_write_support",
     {
-    "Could not find related LDAP entry" : "Kunde inte hitta tillhörande LDAP-post",
+    "Could not find related LDAP entry" : "Det gick inte att hitta tillhörande LDAP-post",
     "DisplayName change rejected" : "Ändringen av visningsnamnet avvisades",
     "Write support for LDAP" : "Skrivstöd för LDAP",
     "Adds support for creating, manipulating and deleting users and groups on LDAP via Nextcloud" : "Lägger till stöd för att skapa, ändra och ta bort användare och grupper i LDAP-katalogen via Nextcloud",
     "The write support for LDAP enriches the LDAP backend with capabilities to manage the directory from Nextcloud.\n* create, edit and delete users\n* create, modify memberships and delete groups\n* prevent fallback to the local database backend (optional)\n* auto generate a user ID (optional)\n* and more behavioral switches" : "Skrivstödet för LDAP utökar LDAP-serverdelen med funktioner för att hantera katalogen från Nextcloud.\n* skapa, redigera och ta bort användare\n* skapa grupper, ändra medlemskap och ta bort grupper\n* förhindra återgång till den lokala databasserverdelen (valfritt)\n* generera ett användar-ID automatiskt (valfritt)\n* och fler beteendeinställningar",
-    "Failed to set user template." : "Kunde inte ange användarmall.",
-    "Failed to set switch." : "Kunde inte ange inställning.",
+    "Failed to set user template." : "Det gick inte att ange användarmall",
+    "Failed to set switch." : "Det gick inte att ange inställningen",
     "Writing" : "Skrivning",
     "Switches" : "Inställningar",
     "Prevent fallback to other backends when creating users or groups." : "Förhindra återgång till andra bakändar när användare eller grupper skapas.",
@@ -22,6 +22,6 @@ OC.L10N.register(
     "LDIF template for creating users. Following placeholders may be used" : "LDIF-mall för att skapa användare. Följande platshållare kan användas",
     "the user id provided by the (sub)admin" : "användar-ID:t som anges av (under)administratören",
     "the password provided by the (sub)admin" : "lösenordet som anges av (under)administratören",
-    "the LDAP node of the acting (sub)admin or the configured user base" : "LDAP-noden för den aktiva (under)administratören eller den konfigurerade användarbasen"
+    "the LDAP node of the acting (sub)admin or the configured user base" : "LDAP-noden för den administratör eller underadministratör som utför åtgärden, eller den konfigurerade användarbasen"
 },
 "nplurals=2; plural=(n != 1);");
