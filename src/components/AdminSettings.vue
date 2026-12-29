@@ -6,12 +6,18 @@
 <script setup lang="ts">
 import { showError } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import NcActionCheckbox from '@nextcloud/vue/components/NcActionCheckbox'
+import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
+import { incompatibleGroupClasses } from '../groupTemplate.js'
 
 interface Templates {
 	user: string
 	userDefault: string
+	group: string | null
+	groupAutomatic: boolean
+	groupDefault: string
+	groupMemberAttribute: string
 }
 
 const props = defineProps<{
@@ -20,6 +26,16 @@ const props = defineProps<{
 }>()
 
 const userTemplate = ref(props.templates.user.slice())
+const groupTemplate = ref(props.templates.group ?? '')
+const savedGroupTemplate = ref(props.templates.group)
+const groupAutomatic = ref(props.templates.groupAutomatic)
+const groupModeSaving = ref(false)
+const groupTemplateSaving = ref(false)
+const groupTemplateInvalid = ref(props.templates.group === '')
+const groupMismatches = computed(() => incompatibleGroupClasses(
+	groupAutomatic.value ? props.templates.groupDefault : groupTemplate.value,
+	props.templates.groupMemberAttribute,
+))
 const checkboxes = ref({ ...props.switches })
 
 /**
@@ -36,6 +52,70 @@ function setUserTemplate(): void {
 		return
 	}
 	OCP.AppConfig.setValue('ldap_write_support', 'template.user', userTemplate.value)
+}
+
+/**
+ * Persist the custom group template.
+ */
+function setGroupTemplate(): void {
+	if (groupTemplate.value === '') {
+		groupTemplateInvalid.value = true
+		showError(t('ldap_write_support', 'The group template cannot be empty.'))
+		return
+	}
+	const template = groupTemplate.value
+	groupTemplateSaving.value = true
+	OCP.AppConfig.setValue('ldap_write_support', 'template.group', template, {
+		success: () => {
+			savedGroupTemplate.value = template
+			groupTemplateInvalid.value = false
+			groupTemplateSaving.value = false
+		},
+		error: () => {
+			groupTemplateSaving.value = false
+			showError(t('ldap_write_support', 'Failed to set group template.'))
+		},
+	})
+}
+
+/**
+ * Select automatic or custom group creation without discarding the custom template.
+ *
+ * @param automatic - Whether to use automatic selection
+ */
+function setGroupAutomatic(automatic: boolean): void {
+	if (groupTemplateSaving.value || groupModeSaving.value) {
+		return
+	}
+	groupModeSaving.value = true
+	const onError = () => {
+		groupModeSaving.value = false
+		showError(t('ldap_write_support', 'Failed to set group template mode.'))
+	}
+	const saveMode = () => OCP.AppConfig.setValue('ldap_write_support', 'template.group.automatic', automatic ? '1' : '0', {
+		success: () => {
+			groupAutomatic.value = automatic
+			groupModeSaving.value = false
+		},
+		error: onError,
+	})
+	if (!automatic && savedGroupTemplate.value === null) {
+		if (!props.templates.groupDefault) {
+			onError()
+			return
+		}
+		const initialTemplate = props.templates.groupDefault
+		OCP.AppConfig.setValue('ldap_write_support', 'template.group', initialTemplate, {
+			success: () => {
+				savedGroupTemplate.value = initialTemplate
+				groupTemplate.value = initialTemplate
+				saveMode()
+			},
+			error: onError,
+		})
+		return
+	}
+	saveMode()
 }
 
 /**
@@ -110,6 +190,46 @@ function toggleSwitch(prefKey: string, state: boolean, appId = 'ldap_write_suppo
 			<li><span class="mono">{BASE}</span> – {{ t('ldap_write_support', 'the LDAP node of the acting (sub)admin or the configured user base') }}</li>
 		</ul>
 		<textarea v-model="userTemplate" class="mono" @change="setUserTemplate" />
+		<h3>{{ t('ldap_write_support', 'Group template') }}</h3>
+		<p v-if="templates.groupMemberAttribute">
+			{{ t('ldap_write_support', 'Membership attribute of the first LDAP configuration: {attribute}. Other LDAP configurations may differ.', { attribute: templates.groupMemberAttribute }) }}
+		</p>
+		<p v-else>
+			{{ t('ldap_write_support', 'No membership attribute is configured in the first LDAP configuration.') }}
+		</p>
+		<p v-if="groupMismatches.length" role="alert">
+			{{ t('ldap_write_support', 'Warning: group object classes {classes} may be incompatible with membership attribute {attribute}. Check the LDAP schema and group filter.', { classes: groupMismatches.join(', '), attribute: templates.groupMemberAttribute }) }}
+		</p>
+		<p v-if="!groupAutomatic && groupTemplateInvalid" role="alert">
+			{{ t('ldap_write_support', 'The group template is empty and invalid. Save a template or use the automatic template.') }}
+		</p>
+		<NcCheckboxRadioSwitch
+			:modelValue="groupAutomatic"
+			:disabled="groupModeSaving || groupTemplateSaving"
+			@update:modelValue="setGroupAutomatic">
+			{{ t('ldap_write_support', 'Use automatic group template') }}
+		</NcCheckboxRadioSwitch>
+		<p>{{ t('ldap_write_support', 'Automatic selection uses the first LDAP configuration and preserves the custom template.') }}</p>
+		<p>{{ t('ldap_write_support', 'LDIF template for creating groups. Following placeholders may be used') }}</p>
+		<ul class="disc">
+			<li><span class="mono">{GID}</span> – {{ t('ldap_write_support', 'the group id provided by the (sub)admin') }}</li>
+			<li><span class="mono">{BASE}</span> – {{ t('ldap_write_support', 'the LDAP node of the acting (sub)admin or the configured group base') }}</li>
+		</ul>
+		<template v-if="groupAutomatic">
+			<p>{{ t('ldap_write_support', 'Automatic group template:') }}</p>
+			<pre v-if="templates.groupDefault" class="group-template-preview"><code>{{ templates.groupDefault }}</code></pre>
+			<p v-else>
+				{{ t('ldap_write_support', 'The automatic group template is unavailable until an LDAP membership attribute is configured.') }}
+			</p>
+		</template>
+		<template v-else>
+			<textarea
+				v-model="groupTemplate"
+				class="mono"
+				:placeholder="templates.groupDefault"
+				:disabled="groupModeSaving"
+				@change="setGroupTemplate" />
+		</template>
 	</div>
 </template>
 
@@ -118,6 +238,12 @@ function toggleSwitch(prefKey: string, state: boolean, appId = 'ldap_write_suppo
 	.mono {
 		font-family: monospace;
 		font-size: larger;
+	}
+
+	.group-template-preview {
+		max-width: 600px;
+		overflow-wrap: anywhere;
+		white-space: pre-wrap;
 	}
 
 	ul.disc {

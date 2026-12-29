@@ -78,6 +78,7 @@ jobs:
           PUPPETEER_SKIP_DOWNLOAD: true
         run: |
           npm ci
+          node --test tests/group-template-ui.test.js
           npm run build --if-present
 
       - name: Check webpack build changes

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * SPDX-FileCopyrightText: 2019-2024 Nextcloud GmbH and Nextcloud contributors
+ * SPDX-FileCopyrightText: 2019-2024, 2026 Nextcloud GmbH and Nextcloud contributors
  * SPDX-FileCopyrightText: 2017-2019 Cooperativa EITA <eita.org.br>
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
@@ -11,19 +11,24 @@ declare(strict_types=1);
 namespace OCA\LdapWriteSupport;
 
 use Exception;
+use OCA\LdapWriteSupport\Service\Configuration;
 use OCA\User_LDAP\Group_Proxy;
 use OCA\User_LDAP\ILDAPGroupPlugin;
 use OCP\GroupInterface;
 use OCP\IGroupManager;
+use OCP\IUser;
+use OCP\IUserSession;
 use OCP\LDAP\ILDAPProvider;
 use Psr\Log\LoggerInterface;
 
 class LDAPGroupManager implements ILDAPGroupPlugin {
 	public function __construct(
+		private readonly Configuration $configuration,
 		private readonly IGroupManager $groupManager,
 		private readonly LDAPConnect $ldapConnect,
 		private readonly LoggerInterface $logger,
 		private readonly ILDAPProvider $ldapProvider,
+		private readonly IUserSession $userSession,
 	) {
 		if ($this->ldapConnect->groupsEnabled()) {
 			$this->makeLdapBackendFirst();
@@ -49,15 +54,33 @@ class LDAPGroupManager implements ILDAPGroupPlugin {
 	/**
 	 * @param string $gid
 	 */
-	public function createGroup($gid): ?string {
-		/**
-		 * FIXME could not create group using LDAPProvider, because its methods rely
-		 * on passing an already inserted [ug]id, which we do not have at this point.
-		 */
+	public function createGroup($gid) {
+		$adminUser = $this->userSession->getUser();
+		$requireActorFromLDAP = $this->configuration->isLdapActorRequired();
+		if ($requireActorFromLDAP && !$adminUser instanceof IUser) {
+			throw new Exception('Acting user is not from LDAP');
+		}
+		try {
+			// $adminUser can be null, for example when using the registration app,
+			// throw an Exception to fallback on using the global LDAP connection.
+			if ($adminUser === null) {
+				throw new Exception('No admin user available');
+			}
+			$connection = $this->ldapProvider->getLDAPConnection($adminUser->getUID());
+			// TODO: what about multiple bases?
+			$base = $this->ldapProvider->getLDAPBaseGroups($adminUser->getUID());
+		} catch (Exception $e) {
+			if ($requireActorFromLDAP) {
+				if ($this->configuration->isPreventFallback()) {
+					throw new \Exception('Acting admin is not from LDAP', 0, $e);
+				}
+				return false;
+			}
+			$connection = $this->ldapConnect->getLDAPConnection();
+			$base = $this->ldapConnect->getLDAPBaseGroups()[0];
+		}
 
-		$newGroupEntry = $this->buildNewEntry($gid, $this->ldapConnect->getGroupMemberAssocAttribute());
-		$connection = $this->ldapConnect->getLDAPConnection();
-		$newGroupDN = "cn=$gid," . $this->ldapConnect->getLDAPBaseGroups()[0];
+		[$newGroupDN, $newGroupEntry] = $this->buildNewEntry($gid, $base);
 		$newGroupDN = $this->ldapProvider->sanitizeDN([$newGroupDN])[0];
 
 		if ($connection && ($ret = ldap_add($connection, $newGroupDN, $newGroupEntry))) {
@@ -181,26 +204,69 @@ class LDAPGroupManager implements ILDAPGroupPlugin {
 		}
 	}
 
-	private function buildNewEntry(string $gid, string $attribute): array {
-		$entry = [
-			'objectClass' => [],
-			'cn' => $gid,
-		];
-		switch ($attribute) {
-			case 'memberuid':
-			case 'gidnumber':
-				$entry['objectClass'][] = 'posixGroup';
-				break;
-			default:
-				$this->logger->notice('Unexpected attribute {attribute} as group member association.', ['attribute' => $attribute]);
-				// no break
-			case 'uniquemember':
-			case 'member':
-				$entry['objectClass'][] = 'groupOfNames';
-				$entry[$attribute] = [''];
-				break;
+	public function buildNewEntry(string $gid, string $base): array {
+		// Make sure the parameters don't fool the following algorithm
+		if (strpos($gid, PHP_EOL) !== false) {
+			throw new Exception('GID contains a new line');
 		}
-		return $entry;
+		if (strpos($base, PHP_EOL) !== false) {
+			throw new Exception('Base DN contains a new line');
+		}
+
+		$attribute = $this->ldapConnect->getGroupMemberAssocAttribute();
+		$ldif = $this->configuration->getGroupTemplate();
+		if ($this->configuration->isGroupTemplateAutomatic()) {
+			if (!in_array($attribute, ['memberuid', 'gidnumber', 'uniquemember', 'member'], true)) {
+				$this->logger->notice('Unexpected attribute {attribute} as group member association.', ['attribute' => $attribute]);
+			}
+			$ldif = $this->configuration->getGroupTemplateDefault($attribute);
+		} elseif ($ldif === null) {
+			throw new Exception('No group template is configured');
+		}
+
+		$ldif = str_replace('{GID}', $gid, $ldif);
+		$ldif = str_replace('{BASE}', $base, $ldif);
+
+		$entry = [];
+		$lines = explode(PHP_EOL, $ldif);
+		foreach ($lines as $line) {
+			$split = explode(':', $line, 2);
+			$key = trim($split[0]);
+			if (!isset($split[1])) {
+				throw new Exception('Invalid LDIF format');
+			}
+			$value = trim($split[1]);
+			if (!isset($entry[$key])) {
+				$entry[$key] = $value;
+			} elseif (is_array($entry[$key])) {
+				$entry[$key][] = $value;
+			} else {
+				$entry[$key] = [$entry[$key], $value];
+			}
+		}
+		$dn = $entry['dn'];
+		unset($entry['dn']);
+
+		foreach ($entry as $key => $values) {
+			if (strtolower($key) !== 'objectclass') {
+				continue;
+			}
+			foreach ((array)$values as $class) {
+				$expected = match (strtolower($class)) {
+					'posixgroup' => ['memberuid', 'gidnumber'],
+					'groupofnames', 'groupofmembers' => ['member'],
+					default => null,
+				};
+				if ($expected !== null && !in_array($attribute, $expected, true)) {
+					$this->logger->warning('Group template object class {class} may be incompatible with membership attribute {attribute} from the first LDAP configuration.', [
+						'class' => $class,
+						'attribute' => $attribute,
+					]);
+				}
+			}
+		}
+
+		return [$dn, $entry];
 	}
 
 	public function makeLdapBackendFirst(): void {
