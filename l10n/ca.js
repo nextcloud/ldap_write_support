@@ -2,7 +2,7 @@ OC.L10N.register(
     "ldap_write_support",
     {
     "Could not find related LDAP entry" : "No s'ha pogut trobar l'entrada LDAP relacionada",
-    "DisplayName change rejected" : "S'ha rebutjat el canvi del nom de visualització",
+    "DisplayName change rejected" : "S'ha rebutjat el canvi del nom visible",
     "Write support for LDAP" : "Suport d'escriptura per a LDAP",
     "Adds support for creating, manipulating and deleting users and groups on LDAP via Nextcloud" : "Afegeix la possibilitat de crear, manipular i suprimir usuaris i grups a l'LDAP mitjançant el Nextcloud",
     "The write support for LDAP enriches the LDAP backend with capabilities to manage the directory from Nextcloud.\n* create, edit and delete users\n* create, modify memberships and delete groups\n* prevent fallback to the local database backend (optional)\n* auto generate a user ID (optional)\n* and more behavioral switches" : "El suport d'escriptura per a LDAP amplia el rerefons LDAP amb funcions per a gestionar el directori des del Nextcloud.\n* crea, edita i suprimeix usuaris\n* crea grups, modifica'n els membres i suprimeix-los\n* evita recórrer al rerefons de base de dades local (opcional)\n* genera automàticament un ID d'usuari (opcional)\n* i més opcions de comportament",
